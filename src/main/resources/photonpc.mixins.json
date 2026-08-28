@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.baizhouziyou.photonpc.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerListS2CPacketMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

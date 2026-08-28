@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "photonpc",
+  "version": "${version}",
+  "name": "PhotoNPC",
+  "description": "Minimal server-side photo NPCs with Mojang or Blessing Skin profile support.",
+  "authors": [
+    "BaiZhouziYou"
+  ],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "com.baizhouziyou.photonpc.PhotoNPC"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "photonpc.mixins.json"
+  ]
+}
