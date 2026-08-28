@@ -10,6 +10,8 @@ import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.world.World;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 
@@ -174,6 +176,24 @@ public final class PhotoNpcManager {
         if (changed != null && !changed.isEmpty()) {
             viewer.networkHandler.sendPacket(new EntityTrackerUpdateS2CPacket(npc.entityId(), changed));
         }
+    }
+
+    public interface PlayerListPacketAccess {
+        void photonpc$setEntries(List<PlayerListS2CPacket.Entry> entries);
+    }
+
+    private record PhotoNpc(
+            String name,
+            String skinName,
+            int entityId,
+            GameProfile profile,
+            RegistryKey<World> worldKey,
+            double x,
+            double y,
+            double z,
+            float yaw,
+            float pitch
+    ) {
     }
 
     private static String key(String name) {

@@ -296,9 +296,21 @@ PhotoNPC is licensed under the **MIT License**. The full license text is maintai
 
 ## 变更记录 / Changelog
 
-### 0.1.1
+### 0.1.3
 
 - 修复玩家连接时因 `PlayerListPacketAccess` 位于 Mixin 包内而触发的 `IllegalClassLoadError`。
 - Fix `IllegalClassLoadError` on player join by moving `PlayerListPacketAccess` outside the configured Mixin package.
 - GitHub Actions 构建产物不再上传 `-sources.jar`。
 - GitHub Actions no longer uploads `-sources.jar` as the runtime artifact.
+
+## 0.1.3
+
+- Fixed the runtime Mixin package loading issue introduced in 0.1.0.
+- Moved `PlayerListPacketAccess` out of the Mixin package and into the main package.
+- This also makes mobile Git clients less likely to miss a newly-created nested source directory during commit.
+
+## 0.1.3 中文说明
+
+- 修复 0.1.0 中 `PlayerListPacketAccess` 位于 Mixin 包导致的运行时加载问题。
+- 将 `PlayerListPacketAccess` 移至主包 `com.baizhouziyou.photonpc`。
+- 同时减少移动端 Git 客户端漏提交新增嵌套源码目录的概率。
