@@ -1,6 +1,6 @@
 package com.baizhouziyou.photonpc;
 
-import com.baizhouziyou.photonpc.mixin.PlayerListPacketAccess;
+import com.baizhouziyou.photonpc.access.PlayerListPacketAccess;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.data.DataTracker;

@@ -1,4 +1,5 @@
 package com.baizhouziyou.photonpc.mixin;
+import com.baizhouziyou.photonpc.access.PlayerListPacketAccess;
 
 import net.minecraft.network.packet.s2c.play.PlayerListS2CPacket;
 import org.spongepowered.asm.mixin.Final;

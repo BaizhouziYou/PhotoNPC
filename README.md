@@ -292,3 +292,13 @@ PhotoNPC itself remains server-side only in all modes.
 ### License
 
 PhotoNPC is licensed under the **MIT License**. The full license text is maintained in the repository's MIT License file.
+
+
+## 变更记录 / Changelog
+
+### 0.1.1
+
+- 修复玩家连接时因 `PlayerListPacketAccess` 位于 Mixin 包内而触发的 `IllegalClassLoadError`。
+- Fix `IllegalClassLoadError` on player join by moving `PlayerListPacketAccess` outside the configured Mixin package.
+- GitHub Actions 构建产物不再上传 `-sources.jar`。
+- GitHub Actions no longer uploads `-sources.jar` as the runtime artifact.
