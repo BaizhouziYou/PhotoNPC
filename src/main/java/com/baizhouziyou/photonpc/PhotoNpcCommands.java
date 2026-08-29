@@ -3,6 +3,8 @@ package com.baizhouziyou.photonpc;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
@@ -15,6 +17,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 public final class PhotoNpcCommands implements ModInitializer {
     public static final String MOD_ID = "photonpc";
@@ -75,6 +79,7 @@ public final class PhotoNpcCommands implements ModInitializer {
                                         )))))
                 .then(CommandManager.literal("sit")
                         .then(CommandManager.argument("name", StringArgumentType.word())
+                                .suggests((context, builder) -> suggestNpcNames(builder))
                                 .executes(context -> setSitting(
                                         context.getSource(),
                                         StringArgumentType.getString(context, "name"),
@@ -82,6 +87,7 @@ public final class PhotoNpcCommands implements ModInitializer {
                                 ))))
                 .then(CommandManager.literal("stand")
                         .then(CommandManager.argument("name", StringArgumentType.word())
+                                .suggests((context, builder) -> suggestNpcNames(builder))
                                 .executes(context -> setSitting(
                                         context.getSource(),
                                         StringArgumentType.getString(context, "name"),
@@ -89,6 +95,7 @@ public final class PhotoNpcCommands implements ModInitializer {
                                 ))))
                 .then(CommandManager.literal("remove")
                         .then(CommandManager.argument("name", StringArgumentType.word())
+                                .suggests((context, builder) -> suggestNpcNames(builder))
                                 .executes(context -> remove(
                                         context.getSource(),
                                         StringArgumentType.getString(context, "name")
@@ -97,6 +104,16 @@ public final class PhotoNpcCommands implements ModInitializer {
                         .executes(context -> removeAll(context.getSource())))
                 .then(CommandManager.literal("reload")
                         .executes(context -> reload(context.getSource()))));
+    }
+
+    private static CompletableFuture<Suggestions> suggestNpcNames(SuggestionsBuilder builder) {
+        String remaining = builder.getRemainingLowerCase();
+        for (String name : NPCS.names()) {
+            if (name.toLowerCase(Locale.ROOT).startsWith(remaining)) {
+                builder.suggest(name);
+            }
+        }
+        return builder.buildFuture();
     }
 
     private static int spawn(ServerCommandSource source, String npcName, String skinName) {

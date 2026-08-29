@@ -37,6 +37,10 @@ public final class PhotoNpcManager {
         return npcs.containsKey(key(name));
     }
 
+    public List<String> names() {
+        return npcs.values().stream().map(PhotoNpc::name).toList();
+    }
+
     public PhotoNpc create(String name, String skinName, GameProfile skinProfile, ServerPlayerEntity source) {
         // NPC 使用自己的随机 UUID，避免与皮肤原主人或在线玩家发生 UUID 冲突；
         // 只复制 textures 属性，因此显示名仍然是用户给 NPC 取的名字。

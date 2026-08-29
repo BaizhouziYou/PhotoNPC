@@ -18,6 +18,7 @@ PhotoNPC 是一个面向 **Minecraft Fabric 1.21.4** 的最小服务端合照 NP
 - 默认从 Mojang API 获取玩家 GameProfile 和皮肤。
 - 配置 Blessing Skin 服务地址后，改用对应的 Yggdrasil API。
 - 支持 `/photonpc reload`，无需重启服务器即可重读皮肤源与坐姿 Y 偏移。
+- `sit`、`stand`、`remove` 的 NPC 名称参数支持动态 Tab 补全。
 - NPC 不持久化，服务器重启后自动消失。
 
 ### 命令
@@ -192,6 +193,7 @@ PhotoNPC is a minimal **server-side photo NPC mod for Minecraft Fabric 1.21.4**.
 - Mojang APIs are used for GameProfile and skin lookup by default.
 - A Blessing Skin server can be configured as an alternative Yggdrasil profile source.
 - `/photonpc reload` reloads the configuration without restarting the server.
+- NPC name arguments for `sit`, `stand`, and `remove` support dynamic Tab completion.
 - NPCs are not persistent and disappear after a server restart.
 
 ### Commands
