@@ -22,6 +22,12 @@ public final class PhotoNpcConfig {
      */
     public String blessingSkinServer = "";
 
+    /**
+     * PhotoNPC 坐下时，packet-only 座椅相对 NPC 原始 Y 坐标的偏移量。
+     * 默认 -1.0，与 0.1.5 的固定坐姿高度一致。
+     */
+    public double sittingYOffset = -1.0D;
+
     public static PhotoNpcConfig load() throws IOException {
         if (Files.notExists(CONFIG_PATH)) {
             PhotoNpcConfig config = new PhotoNpcConfig();
@@ -44,6 +50,8 @@ public final class PhotoNpcConfig {
                 config.blessingSkinServer = "";
             }
             config.validate();
+            // 重新写回配置，使旧版配置文件自动补上新增字段。
+            save(config);
             return config;
         }
     }
@@ -56,6 +64,10 @@ public final class PhotoNpcConfig {
     }
 
     private void validate() throws IOException {
+        if (!Double.isFinite(sittingYOffset)) {
+            throw new IOException("sittingYOffset 必须是有限数字：" + sittingYOffset);
+        }
+
         if (!usesBlessingSkin()) {
             return;
         }

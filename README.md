@@ -17,7 +17,7 @@ PhotoNPC 是一个面向 **Minecraft Fabric 1.21.4** 的最小服务端合照 NP
 - NPC 只用于静态展示和合照，不是真实玩家，不参与 AI、背包、红石等逻辑。
 - 默认从 Mojang API 获取玩家 GameProfile 和皮肤。
 - 配置 Blessing Skin 服务地址后，改用对应的 Yggdrasil API。
-- 支持 `/photonpc reload`，无需重启服务器即可重读配置。
+- 支持 `/photonpc reload`，无需重启服务器即可重读皮肤源与坐姿 Y 偏移。
 - NPC 不持久化，服务器重启后自动消失。
 
 ### 命令
@@ -25,6 +25,8 @@ PhotoNPC 是一个面向 **Minecraft Fabric 1.21.4** 的最小服务端合照 NP
 ```mcfunction
 /photonpc spawn <name>
 /photonpc spawn <name> <skin>
+/photonpc sit <name>
+/photonpc stand <name>
 /photonpc remove <name>
 /photonpc removeall
 /photonpc reload
@@ -48,6 +50,20 @@ NPC 显示/管理名为 `Mutsumi`，皮肤查询角色名为 `若叶睦`。
 
 NPC 会生成在命令执行者当前位置，并使用执行者当前的 yaw/pitch 朝向。
 
+让 NPC 坐下：
+
+```mcfunction
+/photonpc sit Mutsumi
+```
+
+让 NPC 恢复站立：
+
+```mcfunction
+/photonpc stand Mutsumi
+```
+
+坐姿通过仅发送给客户端的数据包座椅实现，不会在服务端世界里真正生成盔甲架实体。
+
 ### 配置
 
 首次启动后生成：
@@ -60,9 +76,20 @@ config/photonpc.json
 
 ```json
 {
-  "blessingSkinServer": ""
+  "blessingSkinServer": "",
+  "sittingYOffset": -1.0
 }
 ```
+
+`sittingYOffset` 控制 `/photonpc sit` 使用的 packet-only 座椅相对 NPC 原始 Y 坐标的偏移量。默认 `-1.0`：
+
+```json
+{
+  "sittingYOffset": -1.0
+}
+```
+
+数值调大时坐姿会更高，数值调小时坐姿会更低。修改后执行 `/photonpc reload` 即可，当前已经坐下的 NPC 也会立即刷新高度。
 
 `blessingSkinServer` 留空时使用 Mojang：
 
@@ -93,7 +120,7 @@ sessionserver.mojang.com
 /photonpc reload
 ```
 
-新的配置会立即用于**之后生成的 NPC**。已经生成的 NPC 不会因为 reload 自动更换皮肤。
+新的皮肤源配置会立即用于**之后生成的 NPC**；已经生成的 NPC 不会因为 reload 自动更换皮肤。`sittingYOffset` 则会在 reload 后立即应用到当前已坐下的 NPC。
 
 ### 构建环境
 
@@ -130,6 +157,7 @@ PhotoNPC 通过服务端向客户端发送原版玩家相关数据包来显示 N
 - 新加入的玩家会同步当前维度中的 NPC。
 - 玩家切换维度后会重新同步目标维度中的 NPC。
 - NPC 不会受伤、移动、被保存，也不会进入真实玩家列表。
+- `/photonpc sit` 会给客户端发送一个不可见的 packet-only 座椅并让 NPC 骑乘它，从而使用原版玩家坐姿；`/photonpc stand` 会解除骑乘并恢复原位置。
 
 ### Blessing Skin 与纯原版客户端
 
@@ -171,6 +199,8 @@ PhotoNPC is a minimal **server-side photo NPC mod for Minecraft Fabric 1.21.4**.
 ```mcfunction
 /photonpc spawn <name>
 /photonpc spawn <name> <skin>
+/photonpc sit <name>
+/photonpc stand <name>
 /photonpc remove <name>
 /photonpc removeall
 /photonpc reload
@@ -194,6 +224,20 @@ The NPC display/management name is `Mutsumi`, while `若叶睦` is used as the p
 
 The NPC is spawned at the command executor's current position and uses the executor's current yaw/pitch orientation.
 
+Make an NPC sit:
+
+```mcfunction
+/photonpc sit Mutsumi
+```
+
+Make it stand again:
+
+```mcfunction
+/photonpc stand Mutsumi
+```
+
+The sitting pose is implemented with a packet-only invisible seat. No real armor stand is spawned into the server world.
+
 ### Configuration
 
 On first launch, PhotoNPC creates:
@@ -206,9 +250,20 @@ Default configuration:
 
 ```json
 {
-  "blessingSkinServer": ""
+  "blessingSkinServer": "",
+  "sittingYOffset": -1.0
 }
 ```
+
+`sittingYOffset` controls the Y offset of the packet-only seat used by `/photonpc sit` relative to the NPC's original Y coordinate. The default is `-1.0`:
+
+```json
+{
+  "sittingYOffset": -1.0
+}
+```
+
+Increase the value to make the sitting pose higher, or decrease it to make the pose lower. Run `/photonpc reload` after editing it; NPCs that are already sitting are refreshed immediately.
 
 When `blessingSkinServer` is empty, Mojang services are used:
 
@@ -262,7 +317,7 @@ Build artifacts are written to:
 build/libs/
 ```
 
-The repository also includes a GitHub Actions workflow for automated builds.
+The GitHub repository can use its own Actions workflow for automated builds. The distributed source archive intentionally does not include a `.github` directory.
 
 ### Implementation
 
@@ -296,20 +351,20 @@ PhotoNPC is licensed under the **MIT License**. The full license text is maintai
 
 ## 变更记录 / Changelog
 
-### 0.1.3
+### 0.1.4
 
 - 修复玩家连接时因 `PlayerListPacketAccess` 位于 Mixin 包内而触发的 `IllegalClassLoadError`。
 - Fix `IllegalClassLoadError` on player join by moving `PlayerListPacketAccess` outside the configured Mixin package.
 - GitHub Actions 构建产物不再上传 `-sources.jar`。
 - GitHub Actions no longer uploads `-sources.jar` as the runtime artifact.
 
-## 0.1.3
+## 0.1.4
 
 - Fixed the runtime Mixin package loading issue introduced in 0.1.0.
 - Moved `PlayerListPacketAccess` out of the Mixin package and into the main package.
 - This also makes mobile Git clients less likely to miss a newly-created nested source directory during commit.
 
-## 0.1.3 中文说明
+## 0.1.4 中文说明
 
 - 修复 0.1.0 中 `PlayerListPacketAccess` 位于 Mixin 包导致的运行时加载问题。
 - 将 `PlayerListPacketAccess` 移至主包 `com.baizhouziyou.photonpc`。
